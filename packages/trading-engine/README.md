@@ -1,0 +1,11 @@
+# WealthZimple trading engine — initial increment
+
+Extract the ZIP at the monorepo root (the archive contains `packages/trading-engine/`). From the root run `npm install`, then `npm run check -w @wealthzimple/trading-engine`. This uses the already configured root TypeScript dependency and tsconfig. Commit the resulting root package-lock.json. No database, server, or external prices required.
+
+Public operations: `createPortfolio(now)`, `executeTrade(portfolio, order, context)`, `valuePortfolio(portfolio, quotes, fx?)`, `averageCostCAD(position)`. See `checks/scenarios.mjs` for working usage examples. All monetary inputs use decimal strings, quantities use safe whole integers, timestamps use UTC ISO strings. Operations return new state and throw on invalid inputs. The caller supplies market eligibility (including halts) and explicit quote/FX maximum ages; these are not yet provider-verified. Valuation is display-only and does not enforce freshness.
+
+Design assumptions for review: CAD cash and aggregate cost basis booked to cents using half-up rounding; allocated sale basis rounded to cents, with remaining basis preserved and final sale releasing all residual basis. Average cost display uses eight decimal places. A positive trade rounding to zero CAD is rejected. Instruments use exchange + uppercase symbol identity and CAD for Canadian listings / USD for US listings; cross-currency listings are not included in this first increment. Decimal inputs limited to 24 digits, precision 40. No IDs or persistence; ledger entries are proposed cash movements, not a durable ledger. Errors are ordinary Error objects for now.
+
+Implemented: opening capital, stock/ETF market buys/sells, CAD/USD conversion, cash and holdings validation, quote freshness/session gates, weighted-average cost, CAD realized and unrealized gains, portfolio valuation. Deferred: exchange calendar/provider verification, corporate actions/dividends, admin grants, snapshots/benchmarks/performance returns, persistence/idempotency, API and UI. These remain project requirements, not removed scope.
+
+Verification: native Node assertions, no dedicated test framework. Package registry unavailable in generation environment, so dependency installation, actual compilation and runtime checks must be completed in your development environment.
