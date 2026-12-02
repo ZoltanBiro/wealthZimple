@@ -1,5 +1,5 @@
 export type Currency = 'CAD' | 'USD';
-export type Exchange = 'NYSE' | 'NASDAQ' | 'TSX' | 'TSXV';
+export type Exchange = string;
 export type Side = 'BUY' | 'SELL';
 /** Decimal amounts cross the public boundary as base-10 strings. */
 export type Amount = string;

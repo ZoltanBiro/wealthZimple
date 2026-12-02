@@ -20,10 +20,12 @@ function delay(q: Record<string, unknown>): number | null {
 export function normalizeStock(raw: unknown, requested: string, receivedAt: string): StockObservation {
   const q = record(raw);
   if (q.symbol !== requested) throw new Error('Provider symbol mismatch');
-  const exchange = typeof q.exchange === 'string' && Object.hasOwn(exchanges, q.exchange) ? exchanges[q.exchange] : undefined;
-  if (!exchange) throw new Error('Unsupported exchange');
-  const currency = exchange === 'TSX' || exchange === 'TSXV' ? 'CAD' : 'USD';
-  if (q.currency !== currency) throw new Error('Unexpected listing currency');
+  
+  const exchange = q.exchange;
+  if (typeof exchange !== 'string' || !exchange.trim()) throw new Error('missing exchange');
+
+  const currency = q.currency;
+  if (currency !== 'CAD' && currency !== 'USD') throw new Error('unsupported currency');
   if (q.quoteType !== 'EQUITY' && q.quoteType !== 'ETF') throw new Error('Unsupported instrument type');
   return { instrument: { symbol: requested, exchange, currency, kind: q.quoteType === 'ETF' ? 'ETF' : 'STOCK' }, price: positive(q.regularMarketPrice), timestamp: timestamp(q.regularMarketTime), receivedAt, marketState: typeof q.marketState === 'string' ? q.marketState : null, delayMinutes: delay(q) };
 }
