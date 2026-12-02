@@ -1,0 +1,14 @@
+{
+  "name": "wealthzimple",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A modular stock trading simulator",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
